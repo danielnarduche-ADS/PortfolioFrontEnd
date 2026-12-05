@@ -3,10 +3,6 @@ import { motion, useReducedMotion } from "motion/react";
 
 export default function AuthorizationLogin() {
     const shouldReduceMotion = useReducedMotion();
-
-    async function handleSubmit(event) {
-        const formData = new FormData(event)
-    }
     
     return (
         <>
@@ -22,7 +18,7 @@ export default function AuthorizationLogin() {
                     <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">LogIn</h1>
                     <p className="mt-1 text-sm text-slate-600">Sign in to your account</p>
 
-                    <form action="/auth-login" method="post" className="mt-10" onSubmit={handleSubmit}>
+                    <form action="/auth-login" method="post" className="mt-10">
                         <fieldset className="flex w-full flex-col gap-10 text-left">
                             <legend className="sr-only">Sign-in details</legend>
                             <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
