@@ -1,10 +1,113 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { getUserSession, signOut } from "../api/neonAuth";
 
+
+const useUserData = () => {
+  const [userData, setUserData] = useState(null);
+  const [error, setError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const result = await getUserSession();
+
+      if (result.error) {
+        setError(result.error);
+        console.log(result.error);
+        console.log(result.error.message)
+      } else {
+        setUserData(result.data);
+      }
+
+      setIsLoading(false);
+    };
+
+    loadUser();
+  }, []);
+
+  return { userData, setUserData, error, isLoading };
+};
 
 const MenuHeaderPageAuth = ({ authState }) => {
   const { pathname } = useLocation();
+  const { userData, setUserData } = useUserData();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+  const userName = userData?.user?.name ?? userData?.session?.user?.name;
+
+  const handleSignOut = async () => {
+    setSignOutError("");
+    setIsSigningOut(true);
+
+    try {
+      const { error } = await signOut();
+
+      if (error) {
+        setSignOutError(error.message);
+        return;
+      }
+
+      setUserData(null);
+      setIsUserMenuOpen(false);
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  if (userName) {
+    const userNameForExibition = userName.charAt(0).toUpperCase() + userName.slice(1);
+
+    return (
+      <li className="relative">
+        <button
+          type="button"
+          className="font-semibold hover:text-blue-600"
+          aria-haspopup="menu"
+          aria-expanded={isUserMenuOpen}
+          aria-controls="user-account-menu"
+          onClick={() => setIsUserMenuOpen((isOpen) => !isOpen)}
+        >{userNameForExibition}</button>
+        
+        {isUserMenuOpen && (
+          <ul
+            id="user-account-menu"
+            role="menu"
+            className="absolute right-0 top-full z-50 mt-2 min-w-36 rounded-md border border-slate-200 bg-white p-1 shadow-lg"
+          >
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="w-full px-3 py-2 text-left hover:bg-slate-100"
+                onClick={() => setIsUserMenuOpen(false)}
+              >
+                Profile
+              </button>
+            </li>
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="w-full px-3 py-2 text-left text-red-600 hover:bg-slate-100"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+              >
+                {isSigningOut ? "Logging out..." : "Log out"}
+              </button>
+            </li>
+            {signOutError && (
+              <li role="none" className="px-3 py-2 text-sm text-red-600">
+                <p role="alert">{signOutError}</p>
+              </li>
+            )}
+          </ul>
+        )}
+      </li>
+    )
+  }
 
   if (authState === "default" && "/authorization" !== pathname) {
     return (
@@ -70,8 +173,8 @@ const MenuHeader = () => {
         <h1 className="font-sans font-bold text-3xl md:text-4xl"><span className="text-blue-600"><Link to="/">Dans</Link></span>Velopment</h1>
 
         <nav className="md:ml-auto">
-            <ul className="flex flex-row-reverse gap-3 md:gap-8">
-                <MenuHeaderPageAuth authState={authState} />
+            <ul className="flex flex-row-reverse gap-3 p-4 md:gap-8">
+                <MenuHeaderPageAuth authState={authState}/>
                 <li><Link to="/features" className="hover:text-blue-600">Features</Link></li>
                 <li><a href="https://github.com/danielnarduche-ADS" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">GitHub</a></li>
             </ul>

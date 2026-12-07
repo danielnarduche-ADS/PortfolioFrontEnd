@@ -2,6 +2,7 @@ import MenuHeader from "../components/menuHeader";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { z } from "zod";
+import { createUserAccount } from "../api/neonAuth";
 
 const passwordSchema = z
     .object({
@@ -17,8 +18,15 @@ const passwordSchema = z
 export default function AuthorizationSignUp() {
     const shouldReduceMotion = useReducedMotion();
     const [passwordError, setPasswordError] = useState("");
+    const [submitError, setSubmitError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
+        event.preventDefault();
+        setSubmitError("");
+        setSuccessMessage("");
+
         const formData = new FormData(event.currentTarget);
         const result = passwordSchema.safeParse({
             password: formData.get("password"),
@@ -26,12 +34,29 @@ export default function AuthorizationSignUp() {
         });
 
         if (!result.success) {
-            event.preventDefault();
             setPasswordError(result.error.issues[0].message);
             return;
         }
 
         setPasswordError("");
+        setIsSubmitting(true);
+
+        try {
+            const { error } = await createUserAccount(
+                formData.get("email"),
+                formData.get("password"),
+                formData.get("nome"),
+            );
+
+            if (error) {
+                setSubmitError(error.message);
+                return;
+            }
+
+            setSuccessMessage("Account created successfully.");
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     return (
@@ -48,7 +73,7 @@ export default function AuthorizationSignUp() {
                     <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">SignUp</h1>
                     <p className="mt-1 text-sm text-slate-600">Create your account</p>
 
-                    <form action="/auth-signUp" method="post" className="mt-10" onSubmit={handleSubmit}>
+                    <form className="mt-10" onSubmit={handleSubmit}>
                         <fieldset className="flex w-full flex-col gap-10 text-left">
                             <legend className="sr-only">Account details</legend>
                             <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
@@ -111,13 +136,24 @@ export default function AuthorizationSignUp() {
                                 <p className="text-sm font-semibold text-blue-700">Question</p>
                             </div>
                             </fieldset>
+                            {submitError && (
+                                <p role="alert" className="mt-3 text-sm text-red-600">
+                                    {submitError}
+                                </p>
+                            )}
+                            {successMessage && (
+                                <p role="status" className="mt-3 text-sm text-green-700">
+                                    {successMessage}
+                                </p>
+                            )}
                             <motion.button
                                 type="submit"
+                                disabled={isSubmitting}
                                 className="mt-5 w-full bg-blue-600 p-2.5 font-semibold text-white transition-colors duration-200 hover:bg-blue-700 active:scale-[0.98] motion-reduce:transition-none"
                                 whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                                 whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                             >
-                                Submit
+                                {isSubmitting ? "Submitting..." : "Submit"}
                             </motion.button>
                     </form>
                 </motion.section>

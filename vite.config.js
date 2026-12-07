@@ -15,4 +15,12 @@ const base = process.env.GITHUB_ACTIONS && repositoryName && !repositoryName.end
 export default defineConfig({
   base,
   plugins: [react(), tailwindcss()],
-})
+  server: {
+    proxy: {
+      '/neonAuthApi': {
+        target: 'https://ep-morning-butterfly-b619rj2l.c-2.sa-east-1.aws.neon.tech/neondb',
+        changeOrigin: true,
+      },
+    },
+  },
+});
