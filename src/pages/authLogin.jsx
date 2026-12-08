@@ -45,7 +45,7 @@ export default function AuthorizationLogin() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: shouldReduceMotion ? 0 : 0.45, ease: "easeOut" }}
                 >
-                    <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">LogIn</h1>
+                    <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Log In</h1>
                     <p className="mt-1 text-sm text-slate-600">Sign in to your account</p>
 
                     <form onSubmit={handleSubmit} className="mt-10">
@@ -57,7 +57,7 @@ export default function AuthorizationLogin() {
                                     type="email"
                                     id="email"
                                     name="email"
-                                    placeholder="Key your email"
+                                    placeholder="Enter your email"
                                     required
                                     className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
@@ -68,14 +68,14 @@ export default function AuthorizationLogin() {
                                     type="password"
                                     id="password"
                                     name="password"
-                                    placeholder="Key your password"
+                                    placeholder="Enter your password"
                                     required
                                     className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
                             </div>
                             <div className="flex items-center justify-between px-1 py-1">
-                                <span className="text-sm font-medium text-slate-600">Subject</span>
-                                <p className="text-sm font-semibold text-blue-700">Question</p>
+                                <span className="text-sm font-medium text-slate-600">Account access</span>
+                                <p className="text-sm font-semibold text-blue-700">Secure login</p>
                             </div>
                             </fieldset>
                             {submitError && (

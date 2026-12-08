@@ -1,132 +1,213 @@
 # Portfolio Front End
 
-Personal portfolio built with React 19, Vite, Tailwind CSS, React Router, Motion and Zod.
+Personal portfolio built with React 19, Vite, Neon Auth, React Router, Motion, Tailwind CSS and Zod.
 
-This repository contains a usable portfolio frontend with initial Neon Auth flows for account creation, sign-in and sign-out. Route protection, roles and other authorization features are still in development.
+The authentication center of this project is [`src/api/neonAuth.js`](src/api/neonAuth.js). This file creates the Neon client and concentrates all communication with `client.auth` for session lookup, account creation, sign-in and sign-out. Pages and components should import their functions from this file instead of accessing the SDK directly.
 
-## Project structure
+## Overview
+
+| Area | Technology |
+| --- | --- |
+| Interface | React 19 |
+| Build and local server | Vite |
+| Navigation | React Router |
+| Styling | Tailwind CSS 4 |
+| Animations | Motion |
+| Validation | Zod |
+| Authentication | Neon Auth + `@neon/neon-js` |
+| Deployment | GitHub Pages |
+
+## Project Structure
 
 ```text
 src/
-  api/                 Neon authentication client and session/account functions
-  assets/              Images and icons
-  components/          Shared components, including the menu header
-  pages/
-    home/              Portfolio home page
-    authLogin.jsx      Login page
-    authSignUp.jsx     Sign-up page
-    features.jsx       Reserved for feature demonstrations
-  main.jsx             Application routes and React entry point
-  index.css            Global and Tailwind styles
+├── api/
+│   └── neonAuth.js          # Neon Auth integration center
+├── assets/
+│   ├── icons/               # Portfolio icons
+│   └── images/              # Project images
+├── components/
+│   └── menuHeader.jsx       # Navigation and authenticated-session menu
+├── pages/
+│   ├── authLogin.jsx        # Sign-in page
+│   ├── authSignUp.jsx       # Sign-up page
+│   ├── features.jsx         # Reserved features page
+│   └── home/
+│       └── index.jsx        # Main portfolio page
+├── index.css                # Global styles
+└── main.jsx                 # Routes and application entry point
 ```
 
-## Current routes
+## Routes
 
-| Route | Page | Status |
+| Route | Component | Status |
 | --- | --- | --- |
-| `/` | Portfolio home | Implemented |
-| `/home` | Portfolio home | Implemented |
-| `/authorization/login` | Login form | Neon Auth sign-in, error/loading feedback and redirect implemented |
-| `/authorization/sign-up` | Sign-up form | Form validation and Neon Auth account creation implemented |
-| `/features` | Features page | Reserved for development |
+| `/` | `Home` | Implemented |
+| `/home` | `Home` | Implemented |
+| `/authorization/login` | `AuthorizationLogin` | Sign-in implemented |
+| `/authorization/sign-up` | `AuthorizationSignUp` | Account creation implemented |
+| `/features` | Features | Reserved for development |
 
-The router is configured in `src/main.jsx`. The login and sign-up pages are separate routes, and `MenuHeader` provides navigation between them.
+Routes are registered in [`src/main.jsx`](src/main.jsx). The header in [`src/components/menuHeader.jsx`](src/components/menuHeader.jsx) also controls the login and sign-up links displayed according to the navigation context.
 
-## What is already implemented
+## Authentication Center: `neonAuth.js`
 
-- Responsive portfolio layout.
-- Home page sections for introduction, projects, technologies and experience.
-- External links for GitHub and LinkedIn.
-- GitHub Pages-ready Vite base configuration.
-- React Router route setup.
-- Sticky and motion-enabled menu header.
-- Login and sign-up page layouts.
-- Login form submission with loading/error feedback and redirect to the home page after successful sign-in.
-- Sign-up form submission, password confirmation validation with Zod, and loading/success/error feedback.
-- Neon authentication integration for session lookup, sign-up, sign-in and sign-out.
-- A user menu that displays the session user's name and provides a sign-out action. The profile item is currently a placeholder.
-- Reduced-motion support for UI animations.
-- ESLint and production build scripts.
+[`src/api/neonAuth.js`](src/api/neonAuth.js) is the central authentication file. It:
 
-## Sign-up flow (`AuthorizationSignUp`)
+- Creates the client with `createClient`.
+- Uses `VITE_NEON_DATABASE_URL` or a fallback Neon URL.
+- Wraps SDK calls in asynchronous functions.
+- Standardizes return values as `{ data, error }`.
+- Converts network failures and server errors into readable messages for the interface.
 
-`src/pages/authSignUp.jsx` exports the `AuthorizationSignUp` page, which is registered at `/authorization/sign-up` in `src/main.jsx`. The sign-up link in `MenuHeader` navigates to this route. The page also renders `MenuHeader` so users can continue navigating from the form.
+No component accesses `@neon/neon-js` directly; communication goes through the functions exported by this file.
 
-The component is connected to these parts of the app:
+## Authentication Functions
+
+All of the functions below are exported from [`src/api/neonAuth.js`](src/api/neonAuth.js).
+
+| Function | Where it comes from | Where it is used | Purpose |
+| --- | --- | --- | --- |
+| `getUserSession()` | Exported by `src/api/neonAuth.js`; calls `client.auth.getSession()` | `useUserData` in `src/components/menuHeader.jsx` | Checks whether an active authenticated session exists and retrieves the user's name and session data. |
+| `createUserAccount(email, password, name)` | Exported by `src/api/neonAuth.js`; calls `client.auth.signUp.email(...)` | `handleSubmit` in `src/pages/authSignUp.jsx` | Creates a new account with name, email and password. Returns the account data or an error to the sign-up page. |
+| `signIn(email, password)` | Exported by `src/api/neonAuth.js`; calls `client.auth.signIn.email(...)` | `handleSubmit` in `src/pages/authLogin.jsx` | Authenticates a user with email and password. On success, the login page redirects to the home page. |
+| `signOut()` | Exported by `src/api/neonAuth.js`; calls `client.auth.signOut()` | `handleSignOut` in `src/components/menuHeader.jsx` | Ends the current session. On success, removes the local user data from the menu and closes the account menu. |
+
+### Common Function Return Shape
+
+Each function returns an object with this structure:
+
+```js
+{
+  data: resultObjectOrNull,
+  error: errorObjectOrNull,
+}
+```
+
+When an error occurs, `error` contains `reason`, `message` and `status`. This allows components to control loading states and display appropriate messages without losing control of the flow.
+
+## Implemented Flows
+
+### Sign-Up
 
 ```text
-MenuHeader link
-  -> /authorization/sign-up (src/main.jsx)
-  -> AuthorizationSignUp (src/pages/authSignUp.jsx)
-  -> createUserAccount(email, password, name) (src/api/neonAuth.js)
-  -> client.auth.signUp.email(...) (@neon/neon-js)
+AuthorizationSignUp
+  -> src/pages/authSignUp.jsx
+  -> createUserAccount(email, password, name)
+  -> src/api/neonAuth.js
+  -> client.auth.signUp.email(...)
   -> Neon Auth
 ```
 
-### Form and validation
+The sign-up form collects name, email, password and password confirmation.
 
-The form collects a name (`nome`), email, password and password confirmation. The browser's `required` and `type="email"` attributes provide basic field validation. A Zod schema in `authSignUp.jsx` checks that the password and confirmation match; when they do not, the error is displayed beside the confirmation field. Editing either password clears that validation message.
+- The browser validates required fields and the email format.
+- Zod compares the password with the confirmation in `src/pages/authSignUp.jsx`.
+- `createUserAccount()` creates the account in Neon.
+- While the operation is running, the submit button is disabled and displays “Submitting”.
+- A success or error message is shown on the page.
 
-### Submission behavior
+### Sign-In
 
-`handleSubmit` is asynchronous and prevents the browser's default form submission. It reads the form values with `FormData`, validates the passwords, then awaits `createUserAccount` with the email, password and name. While the request is pending, the submit button is disabled and displays a loading label. If the API helper returns an error, the page displays its message; otherwise, it displays a success confirmation. The loading state is reset in `finally`.
+```text
+AuthorizationLogin
+  -> src/pages/authLogin.jsx
+  -> signIn(email, password)
+  -> src/api/neonAuth.js
+  -> client.auth.signIn.email(...)
+  -> Neon Auth
+  -> navigation to /
+```
 
-`createUserAccount` in `src/api/neonAuth.js` calls the Neon SDK's `client.auth.signUp.email(...)` and returns `{ data, error }`. It catches errors from the SDK and returns them in the `error` field for the page to display. The client uses `VITE_NEON_DATABASE_URL` when provided, or the configured fallback Neon base URL.
+On the login page:
 
-## Login and sign-out flows
+1. The component prevents the form's default browser submission.
+2. It reads email and password with `FormData`.
+3. It calls `signIn(email, password)`.
+4. It displays an error when one is returned.
+5. It redirects to `/` after successful authentication.
 
-The `/authorization/login` route renders `AuthorizationLogin` from `src/pages/authLogin.jsx`. Its asynchronous `handleSubmit` prevents the browser's default form submission, passes the email and password to `signIn` in `src/api/neonAuth.js`, and displays a returned error. The submit button is disabled while the request is pending. On success, the page navigates to `/`; the menu then looks up the current session with `getUserSession()`.
+### Session Lookup and User Menu
 
-When a session is found, `MenuHeaderPageAuth` in `src/components/menuHeader.jsx` displays the user's name and opens a dropdown. Selecting **Log out** awaits `signOut()`. On success, it clears the menu's local user data; on failure, it displays the error and keeps the menu open. **Profile** is only a placeholder and does not navigate yet.
+```text
+MenuHeaderPageAuth
+  -> useUserData()
+  -> getUserSession()
+  -> src/api/neonAuth.js
+  -> client.auth.getSession()
+  -> Neon Auth
+```
 
-## What is still in development
+When `getUserSession()` finds a session, [`src/components/menuHeader.jsx`](src/components/menuHeader.jsx) uses the user's name to replace the Log In and Sign Up links with a user button. The button opens a menu containing `Profile` and `Log out`.
+
+`Profile` is currently only a placeholder item and does not yet have a page or navigation.
+
+### Sign-Out
+
+```text
+“Log out” button
+  -> handleSignOut()
+  -> signOut()
+  -> src/api/neonAuth.js
+  -> client.auth.signOut()
+  -> clear local user data from the menu
+```
+
+If sign-out fails, the error message remains in the menu and the menu stays open. If it succeeds, the local user data is removed and the menu closes.
+
+## Implemented Features
+
+- Responsive portfolio layout.
+- Introduction, projects, technologies and experience sections.
+- External links to GitHub and LinkedIn.
+- GitHub Pages base configuration for Vite.
+- Navigation with React Router.
+- Sticky header with Motion animations.
+- Sign-in with loading and error states.
+- Sign-up with password confirmation validation using Zod.
+- User session lookup in the header.
+- Sign-out control in the account menu.
+- Support for `prefers-reduced-motion`.
+- Lint, build and preview scripts.
+
+## In Development OR How to use
 
 ### Authentication
 
-- Improve session loading/error handling and keep authentication state synchronized across the UI.
-- Add the profile page and protected-route behavior.
-- Add server-side validation and authentication rules.
-- Add any required account recovery or email-verification flows.
+- Improve session synchronization across the interface.
+- Improve initial session loading states.
+- Implement a profile page.
+- Add account recovery and email verification when required.
+- Define protected routes.
 
 ### Authorization
 
 - Define user roles and permissions.
-- Protect private routes and actions.
-- Integrate role and permission checks with the frontend.
-- Decide what is publicly accessible and what requires authentication.
+- Protect private pages and actions.
+- Integrate authorization checks into the frontend.
 
-### Render backend integration
+### Render Backend
 
 - Connect the frontend to the Node.js API hosted on Render.
-- Centralize API configuration in environment variables.
-- Replace the remaining local/development endpoints with real backend endpoints.
-- Define and handle CORS, cookies or bearer tokens consistently.
-- Display backend and network failures safely in the UI.
-- Add integration and end-to-end tests for the complete login, sign-up and logout flows.
+- Centralize API URLs in environment variables.
+- Handle CORS, cookies or tokens consistently.
+- Display network and backend failures safely.
+- Add integration tests for sign-up, sign-in and sign-out.
 
-## Authentication helpers
+## Environment Variables
 
-`src/api/neonAuth.js` exports:
+Create a `.env` file in the project root. Do not add credentials or private information to Git.
 
-- `getUserSession()` - reads the current session.
-- `createUserAccount(email, password, name)` - creates an account.
-- `signIn(email, password)` - signs in with email and password.
-- `signOut()` - ends the current session.
+```text
+VITE_NEON_DATABASE_URL=<Neon base URL ending in /neondb>
+VITE_RENDER_API_URL=<URL of the API hosted on Render>
+```
 
-The sign-up form calls `createUserAccount`, the login form calls `signIn`, the menu calls `getUserSession`, and the user dropdown calls `signOut`.
+The `.env` file is ignored by Git. The client uses `VITE_NEON_DATABASE_URL` when it is defined; otherwise, it uses the fallback Neon URL configured in [`src/api/neonAuth.js`](src/api/neonAuth.js).
 
-## Manual authentication smoke test
+The browser origin used by the application must be allowed in the Neon Auth configuration. Local and GitHub Pages deployments may require separate origins.
 
-Before deploying, test the complete flow against the configured Neon project:
-
-1. From the sign-up page, create a test account; also confirm that mismatched passwords are rejected.
-2. Sign in with that account and confirm the app returns to the home page and shows the user's name.
-3. Use the user menu to sign out and confirm the login/sign-up links return.
-4. Try an incorrect password and confirm the error is shown without navigating away.
-
-The browser origin used for each environment must be allowed by Neon Auth. The local development origin and the GitHub Pages production origin are separate settings.
-
-## Development
+## Installation and Development
 
 Requirements: Node.js and npm.
 
@@ -135,7 +216,7 @@ npm install
 npm run dev
 ```
 
-Useful commands:
+Available commands:
 
 ```bash
 npm run lint
@@ -143,25 +224,16 @@ npm run build
 npm run preview
 ```
 
-The production build is generated in `dist/`. That directory and `node_modules/` should not be committed.
+The production output is generated in `dist/`. Do not commit `dist/` or `node_modules/`.
 
-## Environment variables
+## Manual Authentication Test
 
-Create a local `.env` file for environment-specific values. Do not commit secrets or credentials.
+Before publishing a change, validate the complete flow:
 
-```text
-VITE_NEON_DATABASE_URL=<Neon base URL ending in /neondb>
-VITE_RENDER_API_URL=<Render backend URL>
-```
-
-The local `.env` file is intentionally ignored by Git.
-The Neon client uses the base URL to derive its Auth and Data API endpoints and calls Neon directly; the current client configuration does not route requests through the Vite `/neonAuthApi` proxy. Configure Neon Auth to allow the frontend's origin in each environment, including the deployed production origin.
-
-## Next steps
-
-The initial browser-based authentication flows are implemented. The next steps are:
-
-1. Run the manual authentication smoke test locally and on the deployed site.
-2. Add session loading/error handling and protected routes.
-3. Implement the profile page and authorization with roles and permissions.
-4. Connect the frontend to the Render backend where needed.
+1. Open `/authorization/sign-up`.
+2. Create a test account.
+3. Confirm that different password values are rejected.
+4. Open `/authorization/login` and sign in with the test account.
+5. Confirm redirect to `/` and display of the user name in the menu.
+6. Use `Log out` and confirm that the Log In and Sign Up links reappear.
+7. Test an incorrect password and confirm that an error is shown without navigation.

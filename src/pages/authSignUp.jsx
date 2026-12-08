@@ -45,7 +45,7 @@ export default function AuthorizationSignUp() {
             const { error } = await createUserAccount(
                 formData.get("email"),
                 formData.get("password"),
-                formData.get("nome"),
+                formData.get("name"),
             );
 
             if (error) {
@@ -70,19 +70,19 @@ export default function AuthorizationSignUp() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: shouldReduceMotion ? 0 : 0.45, ease: "easeOut" }}
                 >
-                    <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">SignUp</h1>
+                    <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Sign Up</h1>
                     <p className="mt-1 text-sm text-slate-600">Create your account</p>
 
                     <form className="mt-10" onSubmit={handleSubmit}>
                         <fieldset className="flex w-full flex-col gap-10 text-left">
                             <legend className="sr-only">Account details</legend>
                             <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
-                                <label htmlFor="nome" className="sr-only">Name</label>
+                                <label htmlFor="name" className="sr-only">Name</label>
                                 <input
                                     type="text"
-                                    id="nome"
-                                    name="nome"
-                                    placeholder="Key your name"
+                                    id="name"
+                                    name="name"
+                                    placeholder="Enter your name"
                                     required
                                     className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
@@ -93,7 +93,7 @@ export default function AuthorizationSignUp() {
                                     type="email"
                                     id="email"
                                     name="email"
-                                    placeholder="Key your email"
+                                    placeholder="Enter your email"
                                     required
                                     className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
@@ -104,7 +104,7 @@ export default function AuthorizationSignUp() {
                                     type="password"
                                     id="password"
                                     name="password"
-                                    placeholder="Key your password"
+                                    placeholder="Enter your password"
                                     required
                                     onChange={() => setPasswordError("")}
                                     className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
@@ -132,8 +132,8 @@ export default function AuthorizationSignUp() {
                                 )}
                             </div>
                             <div className="flex items-center justify-between px-1 py-1">
-                                <span className="text-sm font-medium text-slate-600">Subject</span>
-                                <p className="text-sm font-semibold text-blue-700">Question</p>
+                                <span className="text-sm font-medium text-slate-600">Account details</span>
+                                <p className="text-sm font-semibold text-blue-700">Create account</p>
                             </div>
                             </fieldset>
                             {submitError && (

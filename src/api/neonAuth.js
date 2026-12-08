@@ -9,7 +9,7 @@ export async function getUserSession() {
         const { data, error } = await client.auth.getSession();
 
         if (error) {
-            throw new Error(error.message || "Houve uma falha na conexão com o servidor na função getUserSession");
+            throw new Error(error.message || "A connection failure occurred while running getUserSession.");
         }
 
         return { 
@@ -25,8 +25,8 @@ export async function getUserSession() {
             error: {
                 reason: err,
                 message: isNetworkError 
-                    ? "Sem conexão com a internet. Verifique sua rede." 
-                    : (err.message || "Erro inesperado ao verificar sessão."),
+                    ? "No internet connection. Check your network." 
+                    : (err.message || "Unexpected error while checking the session."),
                 status: true
             }
         };
@@ -42,7 +42,7 @@ export async function createUserAccount(email, password, name) {
         })
 
         if (error) {
-            throw new Error(error.message || "Houve uma falha na conexão com o servidor na função createUserAccount");
+            throw new Error(error.message || "A connection failure occurred while running createUserAccount.");
         }
 
         console.log('User has been created!', data?.user)
@@ -55,8 +55,8 @@ export async function createUserAccount(email, password, name) {
             error: {
                 reason: err,
                 message: isNetworkError 
-                    ? "Sem conexão com a internet. Verifique sua rede." 
-                    : (err.message || "Erro inesperado ao criar sessão."),
+                    ? "No internet connection. Check your network." 
+                    : (err.message || "Unexpected error while creating the account."),
                 status: true
             }
         };
@@ -71,7 +71,7 @@ export async function signIn(email, password) {
         })
 
         if (error) {
-            throw new Error(error.message || "Houve uma falha na conexão com o servidor na função signIn.");
+            throw new Error(error.message || "A connection failure occurred while running signIn.");
         }
 
         console.log("You're signed in: ", data?.user.email)
@@ -84,8 +84,8 @@ export async function signIn(email, password) {
             error: {
                 reason: err,
                 message: isNetworkError 
-                    ? "Sem conexão com a internet. Verifique sua rede." 
-                    : (err.message || "Erro inesperado ao obter sessão."),
+                    ? "No internet connection. Check your network." 
+                    : (err.message || "Unexpected error while signing in."),
                 status: true
             }
         };
@@ -97,7 +97,7 @@ export async function signOut() {
         const { error } = await client.auth.signOut();
 
         if (error) {
-            throw new Error(error.message || "Houve uma falha na conexão com o servidor na função signOut.")
+            throw new Error(error.message || "A connection failure occurred while running signOut.")
         }
 
         return {data: null, error: null};
@@ -109,8 +109,8 @@ export async function signOut() {
             error: {
                 reason: err,
                 message: isNetworkError 
-                    ? "Sem conexão com a internet. Verifique sua rede." 
-                    : (err.message || "Erro inesperado ao verificar sessão."),
+                    ? "No internet connection. Check your network." 
+                    : (err.message || "Unexpected error while signing out."),
                 status: true
             }
         };

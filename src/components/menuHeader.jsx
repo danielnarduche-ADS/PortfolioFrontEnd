@@ -112,21 +112,21 @@ const MenuHeaderPageAuth = ({ authState }) => {
   if (authState === "default" && "/authorization" !== pathname) {
     return (
       <>
-        <li><Link to="/authorization/login" state={{ authState: "logIn" }} className="bg-blue-600 text-white p-2 md:p-4">Login</Link></li>
-        <li><Link to="/authorization/sign-up" state={{ authState: "signUp" }} className="font-semibold hover:text-blue-600">SignUp</Link></li>
+        <li><Link to="/authorization/login" state={{ authState: "logIn" }} className="bg-blue-600 text-white p-2 md:p-4">Log In</Link></li>
+        <li><Link to="/authorization/sign-up" state={{ authState: "signUp" }} className="font-semibold hover:text-blue-600">Sign Up</Link></li>
       </>
     )
   } else if (authState === "logIn") {
     return (
       <>
-        <li><Link to="/authorization/sign-up" state={{ authState: "signUp" }} className="bg-blue-600 text-white p-2 md:p-4">SignUp</Link></li>
+        <li><Link to="/authorization/sign-up" state={{ authState: "signUp" }} className="bg-blue-600 text-white p-2 md:p-4">Sign Up</Link></li>
       </>
     )
   }
 
   return (
     <>
-      <li><Link to="/authorization/login" state={{ authState: "logIn" }} className="bg-blue-600 text-white p-2 md:p-4">Login</Link></li>
+      <li><Link to="/authorization/login" state={{ authState: "logIn" }} className="bg-blue-600 text-white p-2 md:p-4">Log In</Link></li>
     </>
   )
 }
