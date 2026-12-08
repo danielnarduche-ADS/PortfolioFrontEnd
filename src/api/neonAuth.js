@@ -45,7 +45,6 @@ export async function createUserAccount(email, password, name) {
             throw new Error(error.message || "A connection failure occurred while running createUserAccount.");
         }
 
-        console.log('User has been created!', data?.user)
         return {data, error: null};
     } catch (err) {
         const isNetworkError = !navigator.onLine || /fetch|networkerror|load failed/i.test(err.message || "");
@@ -74,7 +73,6 @@ export async function signIn(email, password) {
             throw new Error(error.message || "A connection failure occurred while running signIn.");
         }
 
-        console.log("You're signed in: ", data?.user.email)
         return {data, error: null};
     } catch (err) {
         const isNetworkError = !navigator.onLine || /fetch|networkerror|load failed/i.test(err.message || "");

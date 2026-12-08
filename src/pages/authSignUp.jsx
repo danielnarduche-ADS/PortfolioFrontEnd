@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { z } from "zod";
 import { createUserAccount } from "../api/neonAuth";
+import Input, { PasswordInputConfirmation } from "../components/formInput";
 
 const passwordSchema = z
     .object({
@@ -98,39 +99,18 @@ export default function AuthorizationSignUp() {
                                     className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
                             </div>
-                            <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
-                                <label htmlFor="password" className="sr-only">Password</label>
-                                <input
-                                    type="password"
-                                    id="password"
-                                    name="password"
-                                    placeholder="Enter your password"
-                                    required
-                                    onChange={() => setPasswordError("")}
-                                    className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
-                                />
-                            </div>
-                            <div>
-                                <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
-                                    <label htmlFor="confirmPassword" className="sr-only">Confirm password</label>
-                                    <input
-                                        type="password"
-                                        id="confirmPassword"
-                                        name="confirmPassword"
+                            <PasswordInputConfirmation
+                                errorMessage={passwordError}
+                                onInputChange={() => setPasswordError("")}
+                                passwordPlaceholder="Enter your password"
+                                yourInput={
+                                    <Input
+                                        type="confirmPassword"
                                         placeholder="Confirm your password"
                                         required
-                                        aria-invalid={Boolean(passwordError)}
-                                        aria-describedby={passwordError ? "confirmPassword-error" : undefined}
-                                        onChange={() => setPasswordError("")}
-                                        className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                     />
-                                </div>
-                                {passwordError && (
-                                    <p id="confirmPassword-error" role="alert" className="mt-2 text-sm text-red-600">
-                                            {passwordError}
-                                    </p>
-                                )}
-                            </div>
+                                }
+                            />
                             <div className="flex items-center justify-between px-1 py-1">
                                 <span className="text-sm font-medium text-slate-600">Account details</span>
                                 <p className="text-sm font-semibold text-blue-700">Create account</p>

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { signIn } from "../api/neonAuth";
+import Input from "../components/formInput";
 
 export default function AuthorizationLogin() {
     const shouldReduceMotion = useReducedMotion();
@@ -53,24 +54,18 @@ export default function AuthorizationLogin() {
                             <legend className="sr-only">Sign-in details</legend>
                             <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
                                 <label htmlFor="email" className="sr-only">Email</label>
-                                <input
+                                <Input
                                     type="email"
-                                    id="email"
-                                    name="email"
                                     placeholder="Enter your email"
                                     required
-                                    className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
                             </div>
                             <div className="border-b-2 border-gray-300 transition-colors duration-200 focus-within:border-blue-600 motion-reduce:transition-none">
                                 <label htmlFor="password" className="sr-only">Password</label>
-                                <input
+                                <Input
                                     type="password"
-                                    id="password"
-                                    name="password"
                                     placeholder="Enter your password"
                                     required
-                                    className="w-full bg-transparent px-1 py-2 text-slate-900 outline-none placeholder:text-slate-500"
                                 />
                             </div>
                             <div className="flex items-center justify-between px-1 py-1">

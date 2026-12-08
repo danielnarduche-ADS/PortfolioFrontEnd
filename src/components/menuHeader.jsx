@@ -15,8 +15,6 @@ const useUserData = () => {
 
       if (result.error) {
         setError(result.error);
-        console.log(result.error);
-        console.log(result.error.message)
       } else {
         setUserData(result.data);
       }
@@ -30,10 +28,9 @@ const useUserData = () => {
   return { userData, setUserData, error, isLoading };
 };
 
-const MenuHeaderPageAuth = ({ authState }) => {
+const MenuHeaderPageAuth = ({ authState, isUserMenuOpen, onUserMenuOpenChange }) => {
   const { pathname } = useLocation();
   const { userData, setUserData } = useUserData();
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const userName = userData?.user?.name ?? userData?.session?.user?.name;
@@ -51,7 +48,7 @@ const MenuHeaderPageAuth = ({ authState }) => {
       }
 
       setUserData(null);
-      setIsUserMenuOpen(false);
+      onUserMenuOpenChange(false);
     } finally {
       setIsSigningOut(false);
     }
@@ -68,21 +65,21 @@ const MenuHeaderPageAuth = ({ authState }) => {
           aria-haspopup="menu"
           aria-expanded={isUserMenuOpen}
           aria-controls="user-account-menu"
-          onClick={() => setIsUserMenuOpen((isOpen) => !isOpen)}
+          onClick={() => onUserMenuOpenChange(!isUserMenuOpen)}
         >{userNameForExibition}</button>
         
         {isUserMenuOpen && (
           <ul
             id="user-account-menu"
             role="menu"
-            className="absolute right-0 top-full z-50 mt-2 min-w-36 rounded-md border border-slate-200 bg-white p-1 shadow-lg"
+            className="absolute left-1/2 top-full z-50 mt-2 min-w-36 -translate-x-1/2 border-slate-200 bg-white p-1 shadow-lg"
           >
             <li role="none">
               <button
                 type="button"
                 role="menuitem"
                 className="w-full px-3 py-2 text-left hover:bg-slate-100"
-                onClick={() => setIsUserMenuOpen(false)}
+                onClick={() => onUserMenuOpenChange(false)}
               >
                 Profile
               </button>
@@ -135,14 +132,32 @@ const MenuHeader = () => {
   const { state } = useLocation();
   const authState = state?.authState ?? "default";
   const [isVisible, setIsVisible] = useState(true);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const { scrollY } = useScroll();
   const previousScrollY = useRef(0);
   const hideTimeout = useRef(null);
+  const isUserMenuOpenRef = useRef(isUserMenuOpen);
+
+  function handleUserMenuOpenChange(isOpen) {
+    isUserMenuOpenRef.current = isOpen;
+
+    if (isOpen) {
+      setIsVisible(true);
+    }
+
+    setIsUserMenuOpen(isOpen);
+  }
+
+
+
+
 
   useMotionValueEvent(scrollY, "change", (currentScrollY) => {
     const previous = previousScrollY.current;
 
-    if (currentScrollY <= 0) {
+    if (isUserMenuOpenRef.current) {
+      setIsVisible(true);
+    } else if (currentScrollY <= 0) {
       setIsVisible(true);
     } else if (currentScrollY > previous) {
       setIsVisible(false);
@@ -152,12 +167,39 @@ const MenuHeader = () => {
 
     previousScrollY.current = currentScrollY;
     clearTimeout(hideTimeout.current);
-    hideTimeout.current = setTimeout(() => {
-      if (scrollY.get() > 0) {
-        setIsVisible(false);
-      }
-    }, 2000);
+    if (!isUserMenuOpenRef.current) {
+      hideTimeout.current = setTimeout(() => {
+        if (!isUserMenuOpenRef.current && scrollY.get() > 0) {
+          setIsVisible(false);
+        }
+      }, 2000);
+    }
   });
+
+
+
+
+
+  useEffect(() => {
+    isUserMenuOpenRef.current = isUserMenuOpen;
+    clearTimeout(hideTimeout.current);
+
+    if (isUserMenuOpen) {
+      return;
+    }
+
+    if (scrollY.get() > 0) {
+      hideTimeout.current = setTimeout(() => {
+        if (scrollY.get() > 0) {
+          setIsVisible(false);
+        }
+      }, 2000);
+    }
+  }, [isUserMenuOpen, scrollY]);
+
+
+
+
 
   useEffect(() => () => clearTimeout(hideTimeout.current), []);
 
@@ -174,7 +216,11 @@ const MenuHeader = () => {
 
         <nav className="md:ml-auto">
             <ul className="flex flex-row-reverse gap-3 p-4 md:gap-8">
-                <MenuHeaderPageAuth authState={authState}/>
+                <MenuHeaderPageAuth
+                  authState={authState}
+                  isUserMenuOpen={isUserMenuOpen}
+                  onUserMenuOpenChange={handleUserMenuOpenChange}
+                />
                 <li><Link to="/features" className="hover:text-blue-600">Features</Link></li>
                 <li><a href="https://github.com/danielnarduche-ADS" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">GitHub</a></li>
             </ul>
